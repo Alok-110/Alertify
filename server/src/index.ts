@@ -1,5 +1,6 @@
 import express from "express";
 import dotenv from "dotenv";
+import { prisma } from "./config/db";
 
 
 dotenv.config();
@@ -18,6 +19,17 @@ app.get("/health", (req,res) => {
 
 const PORT = process.env.PORT || 3000
 
-app.listen(PORT, () => {
-  console.log(`App listening at port ${PORT}`);
-})
+const startServer = async () => {
+  try {
+    await prisma.$connect();
+    console.log("Database connected");
+    app.listen(PORT, () => {
+      console.log(`App listening at port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Database connection failed", error);
+    process.exit(1);
+  }
+};
+
+startServer();
